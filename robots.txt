@@ -1,0 +1,5 @@
+# PicGallery — archivo visual para organizar, presentar y compartir colecciones de imágenes.
+# Resumen del sitio para modelos de lenguaje: llms.txt
+
+User-agent: *
+Allow: /

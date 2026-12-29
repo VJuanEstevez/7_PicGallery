@@ -1,0 +1,17 @@
+# PicGallery
+
+> PicGallery es una aplicación web para organizar, presentar y compartir colecciones de imágenes desde el navegador, sin backend ni cuentas de usuario.
+
+PicGallery es una aplicación web progresiva (PWA) de página única, construida con HTML5 semántico, CSS nativo y JavaScript vanilla mediante módulos ES Modules y Vite. La interfaz está en español y se organiza en tres paneles con landmarks semánticos: navegación con carpetas, filtros por etiquetas y exportación; área principal con búsqueda, ordenación y la galería en vista de cuadrícula o de lista; y ficha técnica de la imagen seleccionada, con metadatos y paleta de colores extraída.
+
+La biblioteca incluye una colección de ejemplo en el primer arranque. Las imágenes que sube cada persona (JPG, PNG o WEBP, hasta 25 MB por archivo) se guardan únicamente en su navegador, en IndexedDB, junto con el estado de la interfaz en `localStorage`; ningún archivo se envía a un servidor, por lo que el contenido subido no forma parte del sitio público. Toda la aplicación es navegable por teclado: `/` o `Ctrl/Cmd + K` para buscar, `Escape` para cerrar capas y diálogos, y las flechas para moverse en el visor a pantalla completa. Las exportaciones (ZIP con los originales, PDF en cuadrícula y vídeo WebM) se generan también en el navegador.
+
+## Aplicación
+
+- [PicGallery](https://vjuanestevez.github.io/7_PicGallery/): aplicación desplegada, con la colección de ejemplo incluida.
+- [Manifiesto de la aplicación](https://vjuanestevez.github.io/7_PicGallery/manifest.webmanifest): metadatos, iconos y configuración de la PWA instalable.
+
+## Código fuente
+
+- [Repositorio en GitHub](https://github.com/VJuanEstevez/7_PicGallery): código fuente completo de la aplicación.
+- [README del proyecto](https://github.com/VJuanEstevez/7_PicGallery#readme): descripción de funciones, arquitectura, accesibilidad y comandos de desarrollo.
