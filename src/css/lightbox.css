@@ -205,7 +205,7 @@
     flex-wrap: wrap;
     gap: 0.35rem 1rem;
     min-width: 0;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: 0.58rem;
     color: #a9adb4;
 

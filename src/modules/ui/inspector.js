@@ -65,7 +65,7 @@ export function renderInspector(root) {
   const folder = getFolder(image.folderId);
   const folderName = getFolderTitle(image.folderId);
   const folderColor = folder?.color ?? "#8c8a85";
-  const formatNote = image.format === "RAW" ? "Vista previa JPG" : "";
+  const formatNote = image.format === "RAW" ? "Vista previa WebP" : "";
   const favorite = Boolean(image.favorite);
   const title = escapeHtml(image.title);
 
@@ -97,7 +97,7 @@ export function renderInspector(root) {
         aria-label="Abrir ${title} en el visor"
         data-tooltip="Abrir en el visor"
       >
-        <img src="${escapeHtml(image.src)}" alt="${title}" />
+        <img src="${escapeHtml(image.src)}" alt="${title}" width="${image.width}" height="${image.height}" />
       </button>
       <button
         class="inspector__fav${favorite ? " is-fav" : ""}"
@@ -120,7 +120,7 @@ export function renderInspector(root) {
     </p>
     ${
       image.tags?.length
-        ? `<ul class="tag-chips" aria-label="Etiquetas de la imagen">
+        ? `<ul class="tag-chips">
             ${image.tags.map((tag) => `<li>${escapeHtml(tag)}</li>`).join("")}
           </ul>`
         : ""

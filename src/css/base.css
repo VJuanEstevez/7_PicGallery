@@ -7,6 +7,9 @@
 html {
   text-size-adjust: 100%;
   scroll-behavior: smooth;
+  /* Reserve the scrollbar gutter from the first paint so the viewport width
+     does not change when the gallery makes the page scrollable (CLS). */
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -19,6 +22,14 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizelegibility;
+  /* The shell in index.html is empty until the first render in main.js fills
+     it. Keeping the page hidden until then prevents the empty topbar/toolbar
+     from being painted at a smaller height and shifting everything down. */
+  visibility: hidden;
+}
+
+body.is-ready {
+  visibility: visible;
 }
 
 img,
@@ -131,12 +142,12 @@ ol {
 }
 
 .mono {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
 
 .eyebrow {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.65rem;
   font-weight: 500;
   letter-spacing: 0.14em;

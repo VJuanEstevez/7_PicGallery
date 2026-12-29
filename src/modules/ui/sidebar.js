@@ -104,6 +104,23 @@ function folderItem(state, folder, count) {
         <svg class="icon" aria-hidden="true"><use href="#icon-pencil"></use></svg>
       </button>
       ${
+        count > 0
+          ? `
+            <button
+              class="folder-clear"
+              type="button"
+              data-action="delete-folder-images"
+              data-folder="${escapeHtml(folder.id)}"
+              data-focus-key="delete-folder-images-${escapeHtml(folder.id)}"
+              aria-label="Eliminar todas las imágenes de la carpeta ${name}"
+              data-tooltip="Eliminar imágenes de la carpeta"
+            >
+              <svg class="icon" aria-hidden="true"><use href="#icon-folder-minus"></use></svg>
+            </button>
+          `
+          : ""
+      }
+      ${
         deletable
           ? `
             <button

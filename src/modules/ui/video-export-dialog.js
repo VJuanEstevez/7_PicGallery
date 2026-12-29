@@ -147,6 +147,11 @@ async function run() {
   button.removeAttribute("aria-busy");
 }
 
+export function openVideoExportDialog() {
+  initVideoExportDialog();
+  openDialog();
+}
+
 export function initVideoExportDialog() {
   const element = getDialog();
   if (!element || element.dataset.ready) return;

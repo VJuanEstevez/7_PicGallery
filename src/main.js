@@ -5,6 +5,7 @@ import {
   createFolder,
   deleteAllImages,
   deleteFolder,
+  deleteFolderImages,
   deleteImage,
   deleteImages,
   getFolder,
@@ -43,27 +44,40 @@ import { renderInspector } from "./modules/ui/inspector.js";
 import { renderBulkBar } from "./modules/ui/bulk.js";
 
 import { initDragDrop } from "./modules/dragdrop.js";
-import { initUpload, openUploadDialog, pickFiles } from "./modules/upload.js";
 import { openMoveDialog } from "./modules/move.js";
 import { openFolderRenameDialog, openRenameDialog } from "./modules/rename.js";
-import {
-  closeLightbox,
-  goToLightbox,
-  handleLightboxFavorite,
-  isLightboxOpen,
-  navigateLightbox,
-  openLightbox,
-  syncLightbox,
-} from "./modules/lightbox.js";
 import { extractPaletteFromSource } from "./modules/palette.js";
 import { toast } from "./modules/toast.js";
 import { copyText, downloadImage } from "./modules/utils.js";
 import { confirmAction } from "./modules/confirm.js";
 import { initSettings, openSettingsDialog } from "./modules/settings.js";
-import { downloadCollection } from "./modules/export-collection.js";
-import { initPdfExportDialog } from "./modules/ui/pdf-export-dialog.js";
-import { initVideoExportDialog } from "./modules/ui/video-export-dialog.js";
 import { initPwa } from "./modules/pwa.js";
+
+let lightbox = null;
+let uploadPromise = null;
+let exportCollection = null;
+let pdfExportDialog = null;
+let videoExportDialog = null;
+let fileDragActive = false;
+
+const ensureLightbox = async () => (lightbox ??= await import("./modules/lightbox.js"));
+
+function ensureUpload() {
+  uploadPromise ??= import("./modules/upload.js").then((module) => {
+    module.initUpload();
+    return module;
+  });
+  return uploadPromise;
+}
+
+const ensureExportCollection = async () =>
+  (exportCollection ??= await import("./modules/export-collection.js"));
+
+const ensurePdfExportDialog = async () =>
+  (pdfExportDialog ??= await import("./modules/ui/pdf-export-dialog.js"));
+
+const ensureVideoExportDialog = async () =>
+  (videoExportDialog ??= await import("./modules/ui/video-export-dialog.js"));
 
 const app = document.getElementById("app");
 const sidebar = document.getElementById("sidebar");
@@ -188,7 +202,7 @@ function render(reason = "update") {
     renderInspector(inspector);
     renderBulkBar(bulkBar);
     updateToolbarView();
-    syncLightbox();
+    lightbox?.syncLightbox();
 
     if (reason === "folder" || reason === "upload") {
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -213,7 +227,7 @@ function render(reason = "update") {
   } else if (reason === "palettes") {
     updatePaletteUI();
     renderInspector(inspector);
-    syncLightbox();
+    lightbox?.syncLightbox();
   } else if (reason === "sort" || reason === "reorder") {
     renderGallery(galleryRegion);
     syncSortValue(state);
@@ -264,7 +278,7 @@ function handleDownload(id) {
   if (!image) return;
 
   downloadImage(image);
-  toast(image.format === "RAW" ? "Descargando proxy JPG" : "Descarga iniciada");
+  toast(image.format === "RAW" ? "Descargando proxy WebP" : "Descarga iniciada");
 }
 
 async function handleCopyHex(hex) {
@@ -292,9 +306,10 @@ function closeDialog(id) {
   if (dialog?.open) dialog.close();
 }
 
-function openImage(id) {
+async function openImage(id) {
   closeOverlays();
-  openLightbox(id);
+  const module = await ensureLightbox();
+  module.openLightbox(id);
 }
 
 function startFolderCreate() {
@@ -407,17 +422,35 @@ function setupListeners() {
         startFolderCreate();
         break;
 
-      case "open-upload":
-        openUploadDialog();
+      case "open-upload": {
+        const module = await ensureUpload();
+        module.openUploadDialog();
         break;
+      }
 
-      case "pick-files":
-        pickFiles();
+      case "pick-files": {
+        const module = await ensureUpload();
+        module.pickFiles();
         break;
+      }
 
-      case "download-collection":
-        await downloadCollection();
+      case "download-collection": {
+        const module = await ensureExportCollection();
+        await module.downloadCollection();
         break;
+      }
+
+      case "export-pdf": {
+        const module = await ensurePdfExportDialog();
+        module.openPdfExportDialog();
+        break;
+      }
+
+      case "export-video": {
+        const module = await ensureVideoExportDialog();
+        module.openVideoExportDialog();
+        break;
+      }
 
       case "open-settings":
         openSettingsDialog();
@@ -459,7 +492,7 @@ function setupListeners() {
         });
         if (!confirmed) break;
 
-        if (isLightboxOpen()) closeLightbox();
+        if (lightbox?.isLightboxOpen()) lightbox.closeLightbox();
         const total = deleteImages(ids);
         toast(total === 1 ? "Imagen eliminada" : `${total} imágenes eliminadas`);
         break;
@@ -489,7 +522,7 @@ function setupListeners() {
         });
         if (!confirmed) break;
 
-        if (isLightboxOpen()) closeLightbox();
+        if (lightbox?.isLightboxOpen()) lightbox.closeLightbox();
         deleteImage(image.id);
         toast("Imagen eliminada");
         break;
@@ -507,8 +540,29 @@ function setupListeners() {
         });
         if (!confirmed) break;
 
-        if (isLightboxOpen()) closeLightbox();
+        if (lightbox?.isLightboxOpen()) lightbox.closeLightbox();
         const total = deleteAllImages();
+        toast(total === 1 ? "Imagen eliminada" : `${total} imágenes eliminadas`);
+        break;
+      }
+
+      case "delete-folder-images": {
+        const folder = getFolder(target.dataset.folder);
+        if (!folder) break;
+
+        const count = getState().images.filter((image) => image.folderId === folder.id).length;
+        if (count === 0) break;
+
+        const confirmed = await confirmAction({
+          title: "Eliminar imágenes de la carpeta",
+          message: `Se eliminarán ${count} ${count === 1 ? "imagen" : "imágenes"} de la carpeta “${folder.name}”. Esta acción no se puede deshacer.`,
+          confirmLabel: count === 1 ? "Eliminar imagen" : "Eliminar todas",
+          danger: true,
+        });
+        if (!confirmed) break;
+
+        if (lightbox?.isLightboxOpen()) lightbox.closeLightbox();
+        const total = deleteFolderImages(folder.id);
         toast(total === 1 ? "Imagen eliminada" : `${total} imágenes eliminadas`);
         break;
       }
@@ -535,7 +589,7 @@ function setupListeners() {
         break;
 
       case "open-image":
-        openImage(target.dataset.id);
+        await openImage(target.dataset.id);
         break;
 
       case "favorite":
@@ -559,23 +613,23 @@ function setupListeners() {
         break;
 
       case "lightbox-close":
-        closeLightbox();
+        lightbox?.closeLightbox();
         break;
 
       case "lightbox-prev":
-        navigateLightbox(-1);
+        lightbox?.navigateLightbox(-1);
         break;
 
       case "lightbox-next":
-        navigateLightbox(1);
+        lightbox?.navigateLightbox(1);
         break;
 
       case "lightbox-favorite":
-        handleLightboxFavorite();
+        lightbox?.handleLightboxFavorite();
         break;
 
       case "lightbox-go":
-        goToLightbox(Number(target.dataset.index));
+        lightbox?.goToLightbox(Number(target.dataset.index));
         break;
 
       default:
@@ -648,6 +702,24 @@ function setupListeners() {
 
   scrim.addEventListener("click", closeOverlays);
 
+  window.addEventListener("dragenter", (event) => {
+    if (!event.dataTransfer?.types.includes("Files")) return;
+    fileDragActive = true;
+    ensureUpload().then(() => {
+      if (!fileDragActive) return;
+      const overlay = document.getElementById("drop-overlay");
+      if (overlay) overlay.hidden = false;
+    });
+  });
+
+  window.addEventListener("dragleave", (event) => {
+    if (event.dataTransfer?.types.includes("Files")) fileDragActive = false;
+  });
+
+  window.addEventListener("drop", () => {
+    fileDragActive = false;
+  });
+
   for (const id of [
     "move-dialog",
     "rename-dialog",
@@ -701,10 +773,7 @@ async function hydratePalettes() {
 
 async function boot() {
   initDragDrop();
-  initUpload();
   initSettings();
-  initPdfExportDialog();
-  initVideoExportDialog();
   initPwa();
   setupListeners();
 
@@ -718,6 +787,10 @@ async function boot() {
       icon: "info",
     });
   }
+
+  // Reveal the page only after the first render so the empty shell is never
+  // painted at a smaller height than the rendered UI (CLS).
+  document.body.classList.add("is-ready");
 
   hydratePalettes();
 }

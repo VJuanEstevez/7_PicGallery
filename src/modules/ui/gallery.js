@@ -29,7 +29,7 @@ function cardTemplate(image, index, state) {
       <dl class="card__facts">
         <div>
           <dt>Formato</dt>
-          <dd>${format}${image.format === "RAW" ? " · proxy JPG" : ""}</dd>
+          <dd>${format}${image.format === "RAW" ? " · proxy WebP" : ""}</dd>
         </div>
         <div class="card__fact--dimensions">
           <dt>Dimensiones</dt>
@@ -78,8 +78,11 @@ function cardTemplate(image, index, state) {
             class="card__img"
             src="${escapeHtml(image.src)}"
             alt="${title}"
-            loading="lazy"
+            width="${image.width}"
+            height="${image.height}"
+            loading="${index === 0 ? "eager" : "lazy"}"
             decoding="async"
+            fetchpriority="${index === 0 ? "high" : "auto"}"
           />
           <span class="card__zoom" aria-hidden="true">
             <svg class="icon"><use href="#icon-arrow-up-right"></use></svg>

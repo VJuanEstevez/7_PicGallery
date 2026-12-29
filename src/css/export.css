@@ -148,7 +148,7 @@
   font-weight: 600;
 
   output {
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-weight: 500;
     color: var(--klein-deep);
   }

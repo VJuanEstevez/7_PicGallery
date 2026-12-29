@@ -48,7 +48,7 @@ export function renderTopbar(root) {
     </button>
 
     <div class="topbar__heading">
-      <p class="eyebrow">${getFolderEyebrow(state.activeFolder)}
+      <p class="eyebrow">${getFolderEyebrow(state.activeFolder)}</p>
       <h1 class="topbar__title">${escapeHtml(getFolderTitle(state.activeFolder))}</h1>
     </div>
 

@@ -43,6 +43,7 @@ export function renderToolbar(root) {
             data-tooltip="Ver en lista"
           >
             <svg class="icon" aria-hidden="true"><use href="#icon-list"></use></svg>
+            <span class="visually-hidden">Lista</span>
           </button>
         </div>
       </div>

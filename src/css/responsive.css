@@ -232,6 +232,7 @@
     transform: none;
   }
 
+  .folder-clear,
   .folder-delete,
   .folder-rename {
     opacity: 1;

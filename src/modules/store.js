@@ -1,5 +1,3 @@
-import { deleteUpload, getAllUploads } from "./db.js";
-import { seedFolders, seedImages } from "./seed.js";
 import { loadSavedState, savePersistedState } from "./storage.js";
 import { assetUrl, debounce, slugify } from "./utils.js";
 
@@ -7,14 +5,8 @@ const RECENT_LIMIT = 8;
 const FOLDER_COLORS = ["#c8553d", "#1b2aff", "#3e7c4a", "#7a4b9e", "#d8a400", "#2b9c9c"];
 
 const state = {
-  folders: seedFolders.map((folder) => ({ ...folder })),
-  images: seedImages.map((image) => ({
-    ...image,
-    tags: [...(image.tags ?? [])],
-    src: assetUrl(image.file),
-    origin: "seed",
-    palette: null,
-  })),
+  folders: [],
+  images: [],
   sort: "recent",
   activeFolder: "all",
   filters: {
@@ -327,7 +319,9 @@ export function deleteImages(ids) {
   for (const image of gone) {
     deleted.add(image.id);
     if (image.origin === "upload") {
-      deleteUpload(image.id).catch(() => null);
+      import("./db.js")
+        .then(({ deleteUpload }) => deleteUpload(image.id))
+        .catch(() => null);
       if (image.src?.startsWith("blob:")) URL.revokeObjectURL(image.src);
     }
   }
@@ -359,6 +353,14 @@ export function renameImage(id, title) {
 
 export function deleteAllImages() {
   return deleteImages(state.images.map((image) => image.id));
+}
+
+export function deleteFolderImages(folderId) {
+  if (!getFolder(folderId)) return 0;
+  const ids = state.images
+    .filter((image) => image.folderId === folderId)
+    .map((image) => image.id);
+  return deleteImages(ids);
 }
 
 export function renameFolder(id, name) {
@@ -497,6 +499,16 @@ export function closeOverlays() {
 
 export async function initStore() {
   const saved = loadSavedState();
+  const { seedFolders, seedImages } = await import("./seed.js");
+
+  state.folders = seedFolders.map((folder) => ({ ...folder }));
+  state.images = seedImages.map((image) => ({
+    ...image,
+    tags: [...(image.tags ?? [])],
+    src: assetUrl(image.file),
+    origin: "seed",
+    palette: null,
+  }));
 
   if (saved) {
     state.deletedIds = Array.isArray(saved.deletedIds) ? [...new Set(saved.deletedIds)] : [];
@@ -565,6 +577,7 @@ export async function initStore() {
     );
 
     if (uploadEntries.length > 0) {
+      const { getAllUploads } = await import("./db.js");
       const uploads = await getAllUploads().catch(() => []);
       const records = new Map(uploads.map((record) => [record.id, record]));
 

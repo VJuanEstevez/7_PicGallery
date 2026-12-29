@@ -142,7 +142,7 @@
 
     small {
       margin-top: 0.15rem;
-      font-family: var(--font-mono);
+      font-family: var(--font-sans);
       font-size: 0.58rem;
       letter-spacing: 0.13em;
       text-transform: uppercase;
@@ -159,7 +159,7 @@
 
 .sidebar__label {
   margin: 0 0 0.55rem 0.65rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.58rem;
   font-weight: 500;
   letter-spacing: 0.15em;
@@ -352,7 +352,7 @@
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.58rem;
   letter-spacing: 0.13em;
   text-overflow: ellipsis;
@@ -479,7 +479,7 @@
 }
 
 .sidebar__sublabel {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.55rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -546,6 +546,7 @@
   box-shadow: 0 0 0 3px rgb(255 255 255 / 0.04);
 }
 
+.folder-clear,
 .folder-delete,
 .folder-rename {
   display: grid;
@@ -579,8 +580,38 @@
   color: #fff;
 }
 
+/* Emptying a folder is destructive, unlike renaming it: it keeps the salmon
+   tint used by the other danger actions on dark surfaces (bulk bar, lightbox)
+   and fills with the deep red on hover/focus. */
+.folder-clear {
+  color: #ffb3a8;
+  transition:
+    opacity var(--speed) var(--ease),
+    background var(--speed) var(--ease),
+    border-color var(--speed) var(--ease),
+    color var(--speed) var(--ease);
+
+  .icon {
+    width: 0.95rem;
+    height: 0.95rem;
+  }
+
+  &:hover,
+  &:focus-visible {
+    border-color: rgb(255 179 168 / 0.38);
+    background: rgb(168 50 36 / 0.32);
+    color: #fff;
+  }
+
+  &:active {
+    background: rgb(168 50 36 / 0.48);
+  }
+}
+
+.folder-row:hover .folder-clear,
 .folder-row:hover .folder-delete,
 .folder-row:hover .folder-rename,
+.folder-clear:focus-visible,
 .folder-delete:focus-visible,
 .folder-rename:focus-visible {
   opacity: 1;
@@ -638,7 +669,7 @@
 }
 
 .sidebar__stamp {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.55rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -703,7 +734,7 @@
 
 .topbar__sub {
   margin-top: 0.28rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.62rem;
   color: var(--text-soft);
   letter-spacing: 0.01em;
@@ -829,7 +860,7 @@
 }
 
 .toolbar__label {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.56rem;
   font-weight: 500;
   letter-spacing: 0.15em;
@@ -899,7 +930,7 @@
 
   output {
     min-width: 2.7rem;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: 0.56rem;
     color: var(--text-faint);
     font-variant-numeric: tabular-nums;
@@ -980,7 +1011,7 @@
 }
 
 .toolbar__count {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.6rem;
   color: var(--text-faint);
   font-variant-numeric: tabular-nums;
@@ -1149,7 +1180,7 @@
 }
 
 .inspector__label {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.58rem;
   font-weight: 500;
   letter-spacing: 0.15em;

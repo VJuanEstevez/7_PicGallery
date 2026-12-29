@@ -39,7 +39,7 @@ function filmstripTemplate(state) {
           data-tooltip="${escapeHtml(image.title)}"
           ${position === index ? 'aria-current="true"' : ""}
         >
-          <img src="${escapeHtml(image.src)}" alt="" loading="lazy" />
+          <img src="${escapeHtml(image.src)}" alt="" width="${image.width}" height="${image.height}" loading="lazy" />
         </button>
       `;
     })
@@ -110,7 +110,7 @@ function buildSkeleton(state) {
       </header>
 
       <div class="lightbox__stage" id="lightbox-stage">
-        <img class="lightbox__img is-loading" id="lightbox-image" alt="" />
+        <img class="lightbox__img is-loading" id="lightbox-image" alt="" width="1" height="1" />
         <button
           class="lightbox__nav lightbox__nav--prev"
           type="button"
@@ -209,11 +209,13 @@ function updateLightbox() {
   imageElement.onload = () => imageElement.classList.remove("is-loading");
   imageElement.onerror = () => imageElement.classList.remove("is-loading");
   imageElement.alt = image.title;
+  imageElement.setAttribute("width", image.width);
+  imageElement.setAttribute("height", image.height);
 
   meta.innerHTML = `
     <span>${image.width} × ${image.height} px</span>
     <span>${formatBytes(image.bytes)}</span>
-    <span>${escapeHtml(image.format)}${image.format === "RAW" ? " · proxy JPG" : ""}</span>
+    <span>${escapeHtml(image.format)}${image.format === "RAW" ? " · proxy WebP" : ""}</span>
     <span>${escapeHtml(getFolderTitle(image.folderId))}</span>
   `;
 
@@ -348,7 +350,11 @@ export function syncLightbox() {
   if (title) title.textContent = image.title;
 
   const picture = element.querySelector("#lightbox-image");
-  if (picture) picture.alt = image.title;
+  if (picture) {
+    picture.alt = image.title;
+    picture.setAttribute("width", image.width);
+    picture.setAttribute("height", image.height);
+  }
 
   const favorite = element.querySelector("#lightbox-fav");
   favorite?.classList.toggle("is-fav", Boolean(image.favorite));
